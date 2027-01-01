@@ -80,17 +80,13 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         /* --- Responsive foundation (audit fixes) --- */
         /* Space reserved for the host's fixed "Powered by Netlify" badge (mobile only). Set to 0px once the badge is gone. */
-        :root { --badge-space: 3.5rem; --chrome: 21.5rem; }
+        :root { --badge-space: 3.5rem; }
         html { -webkit-text-size-adjust: 100%; }
         html, body { max-width: 100%; overflow-x: clip; }
         body { padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
         button, [role="button"] { touch-action: manipulation; }
         #card-wrap { touch-action: pan-y; }
-        /* Card height follows the real visible viewport (dvh), minus the chrome around it */
-        .card-h { height: clamp(250px, calc(100vh - var(--chrome) - var(--badge-space)), 460px); height: clamp(250px, calc(100dvh - var(--chrome) - var(--badge-space)), 460px); }
-        @media (min-width: 640px) { :root { --badge-space: 0px; } .card-h { height: clamp(300px, 52vh, 420px); height: clamp(300px, 52dvh, 420px); } }
-        @media (min-width: 1024px) { .card-h { height: clamp(330px, 54vh, 460px); height: clamp(330px, 54dvh, 460px); } }
-        @media (max-height: 480px) and (orientation: landscape) { header.sticky { position: static; } .card-h { height: max(220px, calc(100dvh - 9rem)); } }
+        @media (max-height: 480px) and (orientation: landscape) { header.sticky { position: static; } }
         /* 16px form controls stop iOS from zooming the page on focus */
         @media (max-width: 1023px) { select, input[type="text"] { font-size: 16px !important; } }
         #filter-body { display: none; }
@@ -106,7 +102,7 @@
         }
         button:focus-visible, select:focus-visible, input:focus-visible, #card-wrap:focus-visible { outline: 2px solid #6366f1; outline-offset: 2px; }
         button:active:not(:disabled) { transform: scale(0.97); }
-        .toast { position: fixed; left: 50%; bottom: calc(var(--badge-space) + env(safe-area-inset-bottom, 0px) + 1rem); max-width: calc(100vw - 2rem); transform: translateX(-50%) translateY(10px); opacity: 0; pointer-events: none; transition: all .25s; z-index: 60; }
+        .toast { display: none !important; position: fixed; left: 50%; bottom: calc(var(--badge-space) + env(safe-area-inset-bottom, 0px) + 1rem); max-width: calc(100vw - 2rem); transform: translateX(-50%) translateY(10px); opacity: 0; pointer-events: none; transition: all .25s; z-index: 60; }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
         @media (min-width: 640px) { .toast { bottom: 2rem; } }
         @media (prefers-reduced-motion: reduce) { * { transition-duration: .01ms !important; animation-duration: .01ms !important; } }
@@ -130,7 +126,7 @@
         /* ===== Home & responsive screen layout (Mobile & Desktop) ===== */
         :root { --card-bg: #fff; --card-bd: #e2e8f0; --home-actions-h: 8.25rem; }
         .dark { --card-bg: #1e293b; --card-bd: #334155; }
-        #screen-bar, #setup-panel, #home-actions, #pool-head, #setup-quiz-stats, #chapter-heading { display: none; }
+        #screen-bar, #setup-panel, #home-actions, #pool-head, #chapter-heading { display: none; }
 
         /* Screen visibility & shared Home/Setup layout across mobile and desktop */
         body:is([data-screen="home"],[data-screen="setup"]) #app-main {
@@ -161,14 +157,10 @@
         }
         body:not([data-screen="home"]) #chapter-bar { display: none !important; }
         body:is([data-screen="home"],[data-screen="setup"]) #views { display: none !important; }
-        body:not([data-screen="practice"]) #view-flashcard,
-        body:not([data-screen="quiz"]) #view-quiz,
-        body:not([data-screen="list"]) #view-list { display: none !important; }
+        body:not([data-screen="practice"]) #view-flashcard, body:not([data-screen="list"]) #view-list { display: none !important; }
 
         /* Shared card surface for Home & Setup */
-        body:is([data-screen="home"],[data-screen="setup"]) #progress-block,
-        body[data-screen="setup"] #pool-group,
-        body[data-screen="setup"][data-mode="quiz"] #setup-quiz-stats {
+        body:is([data-screen="home"],[data-screen="setup"]) #progress-block, body[data-screen="setup"] #pool-group {
             background: var(--card-bg);
             border: 1px solid var(--card-bd);
             border-radius: 1rem;
@@ -257,7 +249,7 @@
             gap: .5rem;
             box-sizing: border-box;
         }
-        #home-actions > button:first-child {
+        #home-actions > button:last-child {
             width: 100%;
             background-color: #4f46e5;
             color: #ffffff;
@@ -282,8 +274,6 @@
         body[data-screen="setup"] #qpill-onusorgo { grid-column: 1 / -1; order: 98; }
         body[data-screen="setup"] #filter-toggle { display: flex; grid-column: 1 / -1; order: 99; }
         body[data-screen="setup"] #setup-panel { display: flex; }
-        body[data-mode="quiz"] #setup-shuffle { display: none; }
-        body[data-screen="setup"][data-mode="quiz"] #setup-quiz-stats { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .75rem 1rem; font-size: .875rem; font-weight: 600; }
 
         @media (min-width: 1024px) {
             body[data-screen="home"] #home-actions {
@@ -307,24 +297,19 @@
             /* navigation: sections switcher only where you switch sections (setup, list); back arrow everywhere else */
             #mode-nav { display: none; } /* mobile: sections are reached from Home; the back arrow returns there */
             body:is([data-screen="setup"],[data-screen="list"]) #mode-nav button { padding-top: .375rem; padding-bottom: .375rem; }
-            #btn-shuffle { display: none !important; }
+            #btn-shuffle { display: none; }
 
-            body:is([data-screen="list"],[data-screen="quiz"]) #progress-block { display: none; }
-            body:is([data-screen="practice"],[data-screen="quiz"]) #pool-group { display: none; }
+            body:is([data-screen="list"]) #progress-block { display: none; }
+            body:is([data-screen="practice"]) #pool-group { display: none; }
 
-            /* PRACTICE / QUIZ: reclaim the space the removed chrome used to take */
-            body[data-screen="practice"] { --chrome: 18.5rem; }
-            body:is([data-screen="practice"],[data-screen="quiz"]) #app-main { gap: .75rem; }
+            /* PRACTICE: reclaim the space the removed chrome used to take */
+            body:is([data-screen="practice"]) #app-main { gap: .75rem; }
             body[data-screen="practice"] #filter-panel { gap: 0; }
-            body[data-screen="quiz"] #filter-panel { display: none; }
 
             /* LIST: search + answers toggle as one tidy block */
             #view-list > div:first-child { padding: .75rem; gap: .5rem; }
             #view-list > div:first-child > .relative { flex: 1 1 100%; min-width: 0; }
             #btn-toggle-answers { flex: 1 1 100%; justify-content: center; }
-        }
-        @media (max-width: 639px) {
-            #sync-status-badge { width: 2rem; height: 2rem; }
         }
         @media (max-width: 359px) {
             body[data-screen="setup"] #pills-row { grid-template-columns: 1fr; }
@@ -347,7 +332,6 @@
         .anim-in { animation: screenIn .22s ease-out backwards; }
         .card-in-next { animation: cardInNext .2s ease-out backwards; }
         .card-in-prev { animation: cardInPrev .2s ease-out backwards; }
-        #quiz-feedback-bar.flex { animation: screenIn .2s ease-out backwards; }
         #complete-modal.flex, #reset-modal.flex { animation: fadeIn .2s ease-out; }
         #complete-modal.flex > div, #reset-modal.flex > div { animation: modalIn .22s cubic-bezier(.2,.8,.2,1) backwards; }
         #reset-modal > div, #complete-modal > div { max-height: calc(100vh - 2rem); max-height: calc(100dvh - 2rem); overflow-y: auto; }
@@ -364,20 +348,9 @@
             #sheet-backdrop:not(.hidden) { animation: fadeIn .2s ease-out; }
             #filter-body.open { animation: sheetUp .26s cubic-bezier(.2,.8,.2,1); }
         }
-        @media (max-width: 639px) {
-            .card-h { height: clamp(220px, calc(100vh - var(--chrome) - var(--badge-space)), 460px); height: clamp(220px, calc(100dvh - var(--chrome) - var(--badge-space)), 460px); }
-        }
         @media (max-width: 359px) {
             header.sticky > div.max-w-6xl { padding-left: .75rem; padding-right: .75rem; column-gap: .5rem; }
-            header.sticky h1.truncate { white-space: normal; overflow: visible; text-overflow: clip; font-size: .9375rem; line-height: 1.2; }
-            #sync-status-badge { width: 1.75rem; height: 1.75rem; }
             #app-main { padding-left: .75rem; padding-right: .75rem; }
-            /* four controls don't fit one row: learning actions on the first row, prev/next below */
-            #dock { flex-wrap: wrap; }
-            #btn-mark-review, #btn-mark-mastered { order: 1; flex: 1 1 calc(50% - .25rem); }
-            #dock-prev, #dock-next { flex: 1 1 calc(50% - .25rem); width: auto; }
-            #dock-prev { order: 2; } #dock-next { order: 3; }
-            body[data-screen="practice"] { --chrome: 22rem; }
             #complete-modal > div { padding: 1.25rem; }
         }
 
@@ -404,20 +377,228 @@
         #creator-modal.flex.closing { animation: fadeOut 0.19s ease-in forwards; pointer-events: none; }
         #creator-modal.flex.closing > #creator-box { animation: modalOut 0.19s ease-in forwards; }
         @media (prefers-reduced-motion: reduce) {
-            .anim-in, .card-in-next, .card-in-prev, #app-main.entering > *, #app-main.entering #views > section, #mode-nav,
-            #quiz-feedback-bar, #complete-modal, #complete-modal > div, #reset-modal, #reset-modal > div, #sheet-backdrop, #filter-body,
-            #settings-dropdown, #creator-modal, #creator-modal > #creator-box { animation: none !important; }
+            .anim-in, .card-in-next, .card-in-prev, #app-main.entering > *, #app-main.entering #views > section, #mode-nav, #complete-modal, #complete-modal > div, #reset-modal, #reset-modal > div, #sheet-backdrop, #filter-body, #settings-dropdown, #creator-modal, #creator-modal > #creator-box { animation: none !important; }
             #setup-start:hover, #home-actions button:hover, #complete-modal button:hover, #dock button:hover { transform: none !important; }
         }
-    </style>
+    
+        /* =====================================================================
+           ENGLISHIFY v2 — single consolidated layer (tokens → header → shells →
+           components → practice variants → responsive). No later overrides.
+           ===================================================================== */
+
+        /* ---------- 1. Design tokens (light + dark) ---------- */
+        :root {
+            --page: #f8fafc; --ink: #1e293b; --muted: #64748b; --surface: #ffffff; --surface-2: #f8fafc; --line: #cbd5e1;
+            --accent: #4f46e5; --accent-ink: #4338ca; --accent-soft: #eef2ff; --focus: #6366f1;
+            --ok-bg: #d1fae5; --ok-fg: #065f46; --ok-bd: #34d399; --bad-bg: #ffe4e6; --bad-fg: #9f1239; --bad-bd: #fb7185;
+            --blank-bg: #eef2ff; --blank-bd: #818cf8;
+            --r-ctl: 12px; --r-card: 16px; --hdr-h: 52px;
+        }
+        .dark {
+            --page: #0f172a; --ink: #e2e8f0; --muted: #94a3b8; --surface: #1e293b; --surface-2: #0f172a; --line: #475569;
+            --accent: #818cf8; --accent-ink: #c7d2fe; --accent-soft: rgba(99, 102, 241, .18); --focus: #a5b4fc;
+            --ok-bg: rgba(16, 185, 129, .2); --ok-fg: #6ee7b7; --ok-bd: #10b981; --bad-bg: rgba(244, 63, 94, .2); --bad-fg: #fda4af; --bad-bd: #f43f5e;
+            --blank-bg: rgba(99, 102, 241, .18); --blank-bd: #818cf8;
+        }
+        [tabindex]:focus-visible, summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+        #home-actions .row { grid-template-columns: 1fr; }
+
+        /* ---------- 2. App header: one row, <= 52px ---------- */
+        header.sticky > div.hdr-row { flex-wrap: nowrap; min-height: var(--hdr-h); padding-top: 4px; padding-bottom: 4px; column-gap: 12px; }
+        header .hdr-logo { width: 36px; height: 36px; border-radius: 10px; }
+        header .hdr-logo i { font-size: 16px; }
+        header h1 { font-size: 18px; line-height: 1.15; }
+        #header-sub { font-size: 12px; line-height: 1.2; }
+        body:not([data-screen="home"]) #header-sub { display: none; }
+        #sync-status-badge, #settings-btn { width: 44px; height: 44px; min-width: 44px; padding: 0; justify-content: center; }
+        .sync-text { display: none; }
+        @media (min-width: 1280px) { #sync-status-badge { width: auto; padding: 0 12px; } .sync-text { display: inline; white-space: nowrap; } }
+        #mode-nav button { min-height: 44px; font-size: 14px; }
+
+        /* ---------- 3. Shared component sizes ---------- */
+        #screen-bar > button, #btn-top-save, #setup-shuffle, #pills-row > button, #btn-toggle-answers, #search-input { min-height: 44px; }
+        #screen-bar > button { width: 44px; height: 44px; }
+        #btn-top-save { min-width: 44px; }
+        .btn { min-height: 44px; border-radius: var(--r-ctl); padding: 0 14px; font-size: 14px; font-weight: 600; line-height: 1.2; border: 1px solid transparent;
+            display: inline-flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: background-color .15s, border-color .15s, opacity .15s; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .dark .btn-primary { background: #4f46e5; border-color: #818cf8; }
+        .btn-primary:disabled { background: var(--accent-soft); color: var(--muted); border-color: var(--line); cursor: not-allowed; }
+        .dark .btn-primary:disabled { background: var(--accent-soft); border-color: var(--line); }
+        .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--line); }
+        .btn-secondary[aria-expanded="true"], .btn-secondary[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-ink); }
+        .btn-count { font-variant-numeric: tabular-nums; opacity: .85; font-weight: 500; }
+
+        /* ---------- 4. Home / Setup / List refinements ---------- */
+        @media (min-width: 768px) {
+            body[data-screen="home"] #app-main, body[data-screen="home"] #home-actions { max-width: 48rem; }
+            body[data-screen="home"] #chapter-bar-inner { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        body[data-screen="setup"] { --badge-space: 0px; }
+        body[data-screen="setup"] #app-main { padding-bottom: 5.5rem !important; }
+        body[data-screen="setup"] #progress-block { padding: .625rem .875rem; }
+        body[data-screen="setup"] #setup-panel {
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 35;
+            max-width: 40rem;
+            margin-left: auto;
+            margin-right: auto;
+            box-sizing: border-box;
+            padding: .75rem max(1rem, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + .75rem) max(1rem, env(safe-area-inset-left, 0px));
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-top: 1px solid var(--card-bd);
+            box-shadow: 0 -8px 24px -4px rgba(15, 23, 42, 0.08);
+        }
+        .dark body[data-screen="setup"] #setup-panel {
+            background: rgba(30, 41, 59, 0.96);
+            box-shadow: 0 -8px 24px -4px rgba(0, 0, 0, 0.35);
+        }
+        @media (min-width: 768px) {
+            body[data-screen="setup"] #setup-panel { max-width: 48rem; }
+        }
+        @media (min-width: 1024px) {
+            body[data-screen="setup"] #setup-panel {
+                bottom: .75rem;
+                padding: .75rem 1rem;
+                border: 1px solid var(--card-bd);
+                border-radius: 1rem;
+                box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.14);
+            }
+            .dark body[data-screen="setup"] #setup-panel {
+                box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.45);
+            }
+        }
+        @media (max-width: 359px) {
+            body[data-screen="setup"] #setup-panel {
+                padding-left: max(.75rem, env(safe-area-inset-left, 0px));
+                padding-right: max(.75rem, env(safe-area-inset-right, 0px));
+            }
+        }
+        #setup-start { min-height: 48px; }
+        #setup-start:disabled { opacity: .5; cursor: not-allowed; }
+        .setup-empty { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; padding: 10px 12px; border: 1px solid var(--line);
+            border-radius: var(--r-ctl); background: var(--surface); color: var(--ink); font-size: 14px; }
+        .setup-empty[hidden] { display: none; }
+        .setup-empty button { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--accent); color: var(--accent-ink); font-weight: 600; flex: none; }
+        body[data-screen="list"] #pills-row { flex-wrap: wrap; overflow: visible; margin: 0; padding: 0; }
+
+        /* ---------- 5. Practice shell: the page itself never scrolls ---------- */
+        body[data-screen="practice"] { height: 100vh; height: 100dvh; overflow: hidden; --badge-space: 0px; }
+        body[data-screen="practice"] header.sticky { flex: none; }
+        body[data-screen="practice"] #app-main { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; align-items: stretch; gap: 6px; overflow: hidden;
+            padding-top: 6px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+        body[data-screen="practice"] #screen-bar { flex: none; min-height: 44px; gap: 8px; }
+        body[data-screen="practice"] #screen-title { flex: 1 1 auto; font-size: 16px; line-height: 1.25; }
+        body:not([data-screen="practice"]) #screen-bar #btn-top-save { display: none; }
+        #screen-bar #btn-top-save { margin-left: auto; flex: none; }
+        body[data-screen="practice"] #filter-panel { flex: none; padding: 0; border: 0; box-shadow: none; background: transparent; gap: 0; position: static; }
+        body[data-screen="practice"] #progress-block { display: flex; align-items: center; gap: 8px; padding: 0; margin: 0; border: 0; background: none; box-shadow: none; }
+        #progress-counter-slot { display: none; }
+        body[data-screen="practice"] #progress-counter-slot { display: block; flex: none; }
+        #card-counter-badge, #card-page-badge { font-size: 12px; line-height: 1.5; padding: 2px 10px; }
+        body[data-screen="practice"] .progress-head { margin: 0; white-space: nowrap; font-size: 12px; gap: 6px; flex: none; }
+        body[data-screen="practice"] .progress-label { display: none; }
+        body[data-screen="practice"] .progress-track { flex: 1 1 auto; height: 6px; min-width: 40px; }
+        body[data-screen="practice"] #views { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+        body[data-screen="practice"] #view-flashcard { flex: 1 1 0; min-height: 0; width: 100%; gap: 6px; }
+        body[data-screen="practice"] #view-flashcard > div:first-child { width: 100%; max-width: 48rem; padding: 0; gap: 6px; flex: none; }
+        body[data-screen="practice"] #card-wrap { flex: 1 1 auto; min-height: 140px; height: auto; max-height: 560px; }
+        body[data-screen="practice"] #dock { flex: none; width: 100%; max-width: 48rem; gap: 6px; }
+        body[data-screen="practice"] #dock button { min-height: 44px; font-size: 13px; white-space: nowrap; }
+        body[data-screen="practice"] #btn-mark-review, body[data-screen="practice"] #btn-mark-mastered { padding-left: 4px; padding-right: 4px; gap: 4px; }
+        body[data-screen="practice"] #view-flashcard > p { flex: none; margin: 0; }
+        body[data-screen="practice"] .toast { top: calc(env(safe-area-inset-top, 0px) + var(--hdr-h) + 8px); bottom: auto; transform: translateX(-50%) translateY(-10px); }
+        body[data-screen="practice"] .toast.show { transform: translateX(-50%) translateY(0); }
+        @media (max-width: 1023px) { }
+        .question-scroll { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 12px 14px; scroll-padding: 12px; }
+        .question-scroll:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+        .practice-controls { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 8px 10px; border-top: 1px solid var(--line); background: var(--surface-2);
+            max-height: 48dvh; max-height: 48vh; overflow-y: auto; overscroll-behavior: contain; }
+        .ctl-title { display: none; margin: 0; font-size: 12px; font-weight: 700; letter-spacing: .02em; color: var(--muted); }
+        .ctl-row { display: flex; gap: 8px; }
+        .ctl-row > .btn, .ctl-row > .score-chip { flex: 1 1 0; min-width: 0; }
+        .btn-block { width: 100%; }
+        .score-chip { min-height: 44px; display: flex; align-items: center; justify-content: center; padding: 0 12px; border-radius: var(--r-ctl); font-weight: 700; font-size: 14px;
+            background: var(--accent-soft); color: var(--accent-ink); border: 1px solid var(--accent); }
+        .sentence-list { font-size: 16px; line-height: 1.7; color: var(--ink); overflow-wrap: anywhere; }
+        .sentence-list p { margin: 0 0 12px; }
+        .modifier-note { font-size: 13px; font-style: italic; color: var(--muted); }
+        @media (max-width: 359px) { .sentence-list { font-size: 15px; line-height: 1.8; } .question-scroll { padding: 10px 12px; } }
+        .answer-panel { margin-top: 16px; padding: 12px 14px; background: var(--surface-2); border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: var(--r-ctl); font-size: 15px; line-height: 1.7; overflow-wrap: anywhere; }
+        .answer-panel:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+        .answer-panel h3 { margin: 0 0 6px; font-size: 15px; font-weight: 700; color: var(--accent-ink); }
+        .answer-panel p { margin: 0 0 6px; }
+        .answer-panel .muted { color: var(--muted); font-size: 14px; }
+        .key-title { margin: 10px 0 4px; font-weight: 700; font-size: 13px; color: var(--muted); }
+        .key-list, .order-list { margin: 0; padding: 0; list-style: none; }
+        .key-list li, .order-list li { margin: 0 0 6px; }
+        .empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; flex: 1; padding: 24px 16px; text-align: center; color: var(--muted); }
+        .picker-label { display: none; flex: none; font-size: 12px; font-weight: 700; color: var(--accent-ink); }
+        @media (min-height: 700px), (min-width: 1024px) {
+            .picker-label { display: inline; width: 100%; }
+        }
+
+        /* Two-column practice: desktop and short landscape phones */
+        @media (min-width: 1024px), (max-height: 480px) and (orientation: landscape) {
+            .question-scroll { flex: 1 1 58%; }
+            .practice-controls { flex: 0 0 clamp(260px, 40%, 400px); max-height: none; border-top: 0; border-left: 1px solid var(--line); }
+            .ctl-title { display: block; }
+            .ctl-row { flex-wrap: wrap; }
+            .picker-label { display: inline; width: 100%; }
+        }
+        @media (max-height: 480px) and (orientation: landscape) {
+            header.sticky > div.hdr-row { padding-top: 2px; padding-bottom: 2px; min-height: 48px; }
+            body[data-screen="practice"] #app-main { padding-top: 4px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 4px); gap: 4px; }
+            body[data-screen="practice"] .toast { top: 56px; }
+        }
+
+        /* Desktop practice: sidebar (progress + filters) | practice area */
+        @media (min-width: 1024px) {
+            body[data-screen="practice"] #app-main { display: grid; grid-template-columns: 300px minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 8px 20px; max-width: 76rem; padding-left: 1rem; padding-right: 1rem; }
+            body[data-screen="practice"] #screen-bar { grid-column: 1 / -1; }
+            body[data-screen="practice"] #filter-panel { grid-column: 1; grid-row: 2; min-height: 0; overflow-y: auto; padding: 16px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+            body[data-screen="practice"] #views { grid-column: 2; grid-row: 2; }
+            body[data-screen="practice"] #progress-block { display: block; }
+            body[data-screen="practice"] #progress-counter-slot { margin-bottom: 8px; }
+            body[data-screen="practice"] .progress-head { margin-bottom: 6px; }
+            body[data-screen="practice"] .progress-label { display: inline; }
+            body[data-screen="practice"] .progress-track { height: 8px; }
+        }
+        /* Phones: icon-only prev/next keep the dock on one row down to 320px */
+        @media (max-width: 639px) { body[data-screen="practice"] #dock-prev, body[data-screen="practice"] #dock-next { width: 44px; min-width: 44px; height: 44px; padding: 0; } }
+
+        #tour-root{position:fixed;inset:0;z-index:70;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+#tour-root svg{position:absolute;inset:0;width:100%;height:100%}
+.tour-dim{fill:rgba(15,23,42,.6)} .dark .tour-dim{fill:rgba(2,6,23,.72)}
+.tour-ring{fill:none;stroke:#6366f1;stroke-width:2;filter:drop-shadow(0 0 6px rgba(99,102,241,.55))}
+.tour-tip{position:absolute;left:0;top:0;box-sizing:border-box;padding:14px;border-radius:16px;background:#fff;color:#1e293b;border:1px solid #e2e8f0;box-shadow:0 12px 32px rgba(15,23,42,.25);transition:transform .2s ease}
+.dark .tour-tip{background:#1e293b;color:#f1f5f9;border-color:#334155}
+.tour-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tour-top h2{font-weight:700;font-size:1rem}.tour-count{font-size:.75rem;color:#64748b}.dark .tour-count{color:#94a3b8}
+.tour-tip p{font-size:.875rem;line-height:1.6;margin:6px 0 12px}
+.tour-btns{display:flex;gap:8px}.tour-btns button{min-height:44px;padding:0 14px;border-radius:12px;font-size:.875rem;font-weight:600}
+.tour-btns [data-a=skip]{margin-right:auto;padding-left:2px;color:#64748b}.dark .tour-btns [data-a=skip]{color:#94a3b8}
+.tour-btns [data-a=back]{border:1px solid #cbd5e1}.dark .tour-btns [data-a=back]{border-color:#475569}
+.tour-btns [data-a=back]:disabled{opacity:.35}
+.tour-btns [data-a=next]{background:#4f46e5;color:#fff;margin-left:auto}
+.tour-btns button:focus-visible{outline:2px solid #6366f1;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.tour-tip{transition:none}}
+</style>
 </head>
 <body data-screen="home" data-mode="flashcard" class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-300">
 
     <!-- Top Navigation Bar -->
     <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-700 shadow-sm" style="padding-top:env(safe-area-inset-top,0px)">
-        <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div class="hdr-row max-w-6xl mx-auto px-3 sm:px-4 py-2 sm:py-2.5 flex flex-wrap items-center gap-x-3 gap-y-2">
             <div class="flex items-center gap-2.5 min-w-0 flex-1 sm:flex-none">
-                <div class="w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
+                <div class="hdr-logo w-10 h-10 shrink-0 rounded-xl bg-gradient-to-br from-indigo-600 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-500/20">
                     <i class="fa-solid fa-layer-group text-lg"></i>
                 </div>
                 <div class="min-w-0">
@@ -427,13 +608,13 @@
             </div>
             <nav id="mode-nav" class="order-3 sm:order-none w-full sm:w-auto sm:ml-auto bg-slate-100 dark:bg-slate-700/70 p-1 rounded-xl flex items-center" aria-label="মোড">
                 <button onclick="navMode('flashcard')" id="tab-flashcard" class="flex-1 sm:flex-none px-3 py-2.5 sm:py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm font-medium bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm"><i class="fa-solid fa-clone"></i><span>ফ্ল্যাশকার্ড</span></button>
-                <button onclick="navMode('quiz')" id="tab-quiz" class="flex-1 sm:flex-none px-3 py-2.5 sm:py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600"><i class="fa-solid fa-bolt"></i><span>কুইজ</span></button>
+                
                 <button onclick="navMode('list')" id="tab-list" class="flex-1 sm:flex-none px-3 py-2.5 sm:py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm font-medium text-slate-600 dark:text-slate-300 hover:text-indigo-600"><i class="fa-solid fa-list-check"></i><span>তালিকা</span></button>
             </nav>
             <div class="flex items-center gap-2 ml-auto sm:ml-0">
                 <div id="sync-status-badge" class="flex items-center justify-center gap-1.5 w-10 sm:w-auto px-0 sm:px-2.5 h-10 sm:h-9 rounded-full text-xs font-medium bg-slate-100 dark:bg-slate-700/80 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-600" title="আপনার প্রগ্রেস স্বয়ংক্রিয়ভাবে সংরক্ষিত হচ্ছে">
                     <i id="sync-icon" class="fa-solid fa-floppy-disk text-emerald-500"></i>
-                    <span id="sync-text" class="hidden md:inline">এই ডিভাইসে সংরক্ষিত</span>
+                    <span id="sync-text" class="sync-text">এই ডিভাইসে সংরক্ষিত</span>
                 </div>
                 <div class="relative" id="settings-menu-wrap">
                     <button type="button" id="settings-btn" onclick="toggleSettingsMenu(event)" aria-expanded="false" aria-haspopup="true" aria-controls="settings-dropdown" class="w-10 h-10 sm:w-9 sm:h-9 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 dark:hover:bg-slate-600 flex items-center justify-center text-slate-600 dark:text-slate-300 transition-colors" title="সেটিংস" aria-label="সেটিংস">
@@ -455,6 +636,15 @@
                         </div>
                         <div class="my-2.5 border-t border-slate-100 dark:border-slate-700/70"></div>
                         <div>
+                            <button type="button" id="btn-website-guide" role="menuitem" class="w-full mb-0.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-700/70 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center justify-between gap-2 transition-colors">
+                                <span class="flex items-center gap-2.5">
+                                    <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
+                                        <i class="fa-solid fa-circle-question"></i>
+                                    </span>
+                                    <span>Website Guide</span>
+                                </span>
+                                <i class="fa-solid fa-chevron-right text-xs text-slate-400"></i>
+                            </button>
                             <button type="button" id="btn-see-creator" onclick="openCreatorModal()" role="menuitem" class="w-full px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-indigo-50 dark:hover:bg-slate-700/70 hover:text-indigo-600 dark:hover:text-indigo-300 flex items-center justify-between gap-2 transition-colors">
                                 <span class="flex items-center gap-2.5">
                                     <span class="w-7 h-7 rounded-lg bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">
@@ -489,21 +679,19 @@
         <!-- Progress & Filter Panel (sidebar on desktop) -->
         <section id="filter-panel" class="min-w-0 bg-white dark:bg-slate-800 rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200/80 dark:border-slate-700/80 max-sm:bg-transparent max-sm:dark:bg-transparent max-sm:border-0 max-sm:shadow-none max-sm:p-0 flex flex-col gap-2.5 sm:gap-3 lg:sticky lg:top-24">
             <div id="progress-block">
-                <div class="flex items-baseline justify-between text-xs mb-1.5">
-                    <span class="font-semibold text-slate-700 dark:text-slate-200">আপনার অগ্রগতি</span>
+                <span id="progress-counter-slot"></span>
+                <div class="progress-head flex items-baseline justify-between text-xs mb-1.5">
+                    <span class="progress-label font-semibold text-slate-700 dark:text-slate-200">আপনার অগ্রগতি</span>
                     <span id="progress-text" class="text-slate-500 dark:text-slate-400">০ / ২০০ আয়ত্ত</span>
                 </div>
-                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden flex">
+                <div class="progress-track w-full h-2.5 bg-slate-100 dark:bg-slate-700 rounded-full overflow-hidden flex">
                     <div id="bar-mastered" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%" title="আয়ত্তে আছে"></div>
                     <div id="bar-saved" class="bg-amber-400 h-full transition-all duration-500" style="width: 0%" title="সংরক্ষিত"></div>
                     <div id="bar-review" class="bg-rose-400 h-full transition-all duration-500" style="width: 0%" title="আবার পড়ব"></div>
                 </div>
             </div>
 
-            <div id="setup-quiz-stats">
-                <span class="text-emerald-600 dark:text-emerald-400"><i class="fa-solid fa-bullseye mr-1"></i>স্কোর: <span id="setup-quiz-score">০/০</span></span>
-                <span class="text-amber-500"><i class="fa-solid fa-fire mr-1"></i>স্ট্রিক: <span id="setup-quiz-streak">০</span></span>
-            </div>
+            
             <div id="pool-group">
                 <div id="pool-head">
                     <span id="pool-label" class="text-sm font-semibold text-slate-700 dark:text-slate-200">কোন প্রশ্ন অনুশীলন করবেন?</span>
@@ -682,55 +870,7 @@
                 <span><kbd class="px-1.5 py-0.5 bg-slate-200 dark:bg-slate-700 rounded text-[11px]">2</kbd> পারি</span>
             </p>
         </section>
-
-        <!-- ==================== VIEW 2: QUIZ MODE ==================== -->
-        <section id="view-quiz" class="hidden flex-col items-center gap-5">
-            <div class="w-full max-w-3xl bg-white dark:bg-slate-800 rounded-3xl shadow-lg border border-slate-200 dark:border-slate-700 p-4 sm:p-8 flex flex-col gap-4 sm:gap-6">
-                
-                <!-- Quiz Score & Streak Header -->
-                <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-700 pb-4">
-                    <div class="flex items-center gap-3">
-                        <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-700 dark:bg-purple-900/50 dark:text-purple-300">
-                            কুইজ মোড
-                        </span>
-                        <span id="quiz-q-num" class="text-xs text-slate-500 dark:text-slate-400">প্রশ্ন #১</span>
-                    </div>
-                    <div class="flex items-center gap-2.5 sm:gap-3 text-sm font-semibold">
-                        <button onclick="toggleQuizCardSaved()" id="btn-quiz-save" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1 hover:border-amber-400 transition-all" title="এই প্রশ্নটি পরবর্তীতে প্র্যাকটিসের জন্য সেভ করুন">
-                            <i id="icon-quiz-save" class="fa-regular fa-star text-amber-500"></i>
-                            <span id="text-quiz-save">সেভ</span>
-                        </button>
-                        <span class="text-emerald-600 dark:text-emerald-400">
-                            <i class="fa-solid fa-bullseye mr-1"></i>স্কোর: <span id="quiz-score">০/০</span>
-                        </span>
-                        <span class="text-amber-500">
-                            <i class="fa-solid fa-fire mr-1"></i>স্ট্রিক: <span id="quiz-streak">০</span>
-                        </span>
-                    </div>
-                </div>
-
-                <!-- Quiz Question Box -->
-                <div id="quiz-qbox" class="text-center py-4 px-2 bg-slate-50 dark:bg-slate-900/60 rounded-2xl border border-slate-100 dark:border-slate-700/60">
-                    <p id="quiz-prompt" class="text-xs text-slate-400 mb-2">নিচের বাক্যে দাগ দেওয়া শব্দটি কোন শব্দশ্রেণির?</p>
-                    <p id="quiz-sentence" class="sentence-text text-xl sm:text-2xl font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">
-                        আজ <u>নয়</u> কাল সে/তুমি আসবেই।
-                    </p>
-                </div>
-
-                <!-- 4 MCQ Options Grid -->
-                <div id="quiz-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <!-- Dynamically populated options -->
-                </div>
-
-                <!-- Feedback & Next Question Bar -->
-                <div id="quiz-feedback-bar" class="hidden flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 rounded-2xl bg-slate-100 dark:bg-slate-700/60">
-                    <div id="quiz-feedback-text" class="text-sm font-medium"></div>
-                    <button onclick="loadNextQuizQuestion()" class="justify-center px-4 py-3 sm:py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold flex items-center gap-1.5 shadow-sm transition-all">
-                        পরের প্রশ্ন <i class="fa-solid fa-arrow-right"></i>
-                    </button>
-                </div>
-            </div>
-        </section>
+        
 
         <!-- ==================== VIEW 3: LIST / BROWSE MODE ==================== -->
         <section id="view-list" class="hidden flex-col gap-4">
@@ -751,13 +891,12 @@
         </section>
 
         </div>
-        <!-- Home actions (mobile only): one primary, two secondary -->
+        <!-- Home actions (mobile only): তালিকা উপরে, ফ্ল্যাশকার্ড নিচে -->
         <div id="home-actions">
-            <button onclick="navMode('flashcard')" class="w-full h-12 rounded-xl bg-indigo-600 text-white font-semibold flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-clone"></i><span>ফ্ল্যাশকার্ড</span><i class="fa-solid fa-arrow-right"></i></button>
             <div class="row">
-                <button onclick="navMode('quiz')" class="h-12 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 shadow-sm transition-all"><i class="fa-solid fa-bolt text-indigo-500"></i><span>কুইজ</span></button>
                 <button onclick="navMode('list')" class="h-12 rounded-xl text-sm font-semibold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 shadow-sm transition-all"><i class="fa-solid fa-list-check text-indigo-500"></i><span>তালিকা</span></button>
             </div>
+            <button onclick="navMode('flashcard')" class="w-full h-12 rounded-xl bg-indigo-600 text-white font-semibold flex items-center justify-center gap-2 shadow-sm"><i class="fa-solid fa-clone"></i><span>ফ্ল্যাশকার্ড</span><i class="fa-solid fa-arrow-right"></i></button>
         </div>
     </main>
 
@@ -796,7 +935,7 @@
             <div class="flex flex-col gap-2">
                 <button id="complete-home" onclick="completionGoHome()" class="w-full h-12 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold shadow-sm">হোমে ফিরুন</button>
                 <button onclick="restartPractice()" class="w-full h-12 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-700 dark:text-slate-200 text-sm font-medium flex items-center justify-center gap-1.5 shadow-sm transition-all"><i class="fa-solid fa-rotate-left text-indigo-500"></i> আবার অনুশীলন করুন</button>
-                <button onclick="quizFromCompletion()" class="py-1.5 text-sm font-medium text-indigo-600 dark:text-indigo-400 flex items-center justify-center gap-1.5"><i class="fa-solid fa-bolt"></i> কুইজ দিন</button>
+                
             </div>
         </div>
     </div>
@@ -1436,7 +1575,7 @@
         // PRONUNCIATION CHAPTER — একটি-ই authoritative ডেটাসেট (উৎস: hsc.md)
         //   q = প্রদত্ত শব্দ | a = বইয়ের হুবহু উচ্চারণ | meta = বোর্ড ও সাল | cat = বর্ণ-গ্রুপ
         //   pronunciationRules = ধাপে ধাপে অক্ষর ও নিয়ম বিশ্লেষণ (উৎসের হুবহু টেক্সট; **bold** ও `code` মার্কআপ এবং ধাপ-নম্বর অপরিবর্তিত)
-        //   ফ্ল্যাশকার্ড, কুইজ, তালিকা, সার্চ, প্রগ্রেস ও নিয়ম-মডাল — সবই এই একটি অ্যারে থেকে চলে।
+        //   ফ্ল্যাশকার্ড, তালিকা, সার্চ, প্রগ্রেস ও নিয়ম-মডাল — সবই এই একটি অ্যারে থেকে চলে।
         // =========================================================================
         const PRON_CARDS = [
             { id: 1, page: "p5", pageLabel: "পৃষ্ঠা ৫", cat: "অ-বর্ণ", q: "অধ্যক্ষ", a: "ওদ্\u200cধোক্\u200cখো", meta: "ঢা.বো., রা.বো., সি.বো., ব.বো.’২৫; য.বো.’২৫, ২৩; চ.বো.’২৩, ১৯; কু.বো.’১৭",
@@ -3586,7 +3725,7 @@
                 title: 'ব্যাকরণিক শব্দশ্রেণি নির্ণয়', short: 'শব্দশ্রেণি নির্ণয়',
                 catLabel: 'শব্দশ্রেণি অনুযায়ী:',
                 frontLabel: 'নিচে দাগ দেওয়া শব্দটির শ্রেণি কী?', backLabel: 'সঠিক ব্যাকরণিক শব্দশ্রেণি',
-                quizPrompt: 'নিচের বাক্যে দাগ দেওয়া শব্দটি কোন শব্দশ্রেণির?', searchPh: 'বাক্য বা উত্তর লিখে খুঁজুন...',
+                searchPh: 'বাক্য বা উত্তর লিখে খুঁজুন...',
                 pageOpts: document.getElementById('filter-page').innerHTML,
                 catOpts: document.getElementById('filter-category').innerHTML
             },
@@ -3595,21 +3734,21 @@
                 title: 'পারিভাষিক শব্দ', short: 'পারিভাষিক শব্দ',
                 catLabel: 'ইংরেজি শব্দের প্রথম অক্ষর:',
                 frontLabel: 'এই ইংরেজি শব্দের বাংলা পরিভাষা কী?', backLabel: 'সঠিক বাংলা পরিভাষা',
-                quizPrompt: 'এই ইংরেজি শব্দটির সঠিক বাংলা পরিভাষা কোনটি?', searchPh: 'ইংরেজি বা বাংলা শব্দ, বোর্ড লিখে খুঁজুন...'
+                searchPh: 'ইংরেজি বা বাংলা শব্দ, বোর্ড লিখে খুঁজুন...'
             }, buildTermsOpts(TERMS_CARDS)),
             pronunciation: Object.assign({
                 id: 'pronunciation', type: 'pron', icon: 'fa-volume-high', cards: PRON_CARDS,
                 title: 'শব্দের উচ্চারণ', short: 'শব্দের উচ্চারণ',
                 catLabel: 'বর্ণ অনুযায়ী:',
                 frontLabel: 'শব্দটির উচ্চারণ কী?', backLabel: 'বইয়ের হুবহু উচ্চারণ',
-                quizPrompt: 'এই শব্দটির সঠিক উচ্চারণ কোনটি?', searchPh: 'শব্দ, উচ্চারণ বা বোর্ড লিখে খুঁজুন...'
+                searchPh: 'শব্দ, উচ্চারণ বা বোর্ড লিখে খুঁজুন...'
             }, buildPronOpts(PRON_CARDS, 'সব বর্ণ')),
             spelling: Object.assign({
                 id: 'spelling', type: 'spelling', icon: 'fa-pen-nib', cards: SPELLING_CARDS,
                 title: 'বানান শুদ্ধিকরণ', short: 'বানান শুদ্ধিকরণ',
                 catLabel: 'বর্ণ ও বিভাগ অনুযায়ী:',
                 frontLabel: 'শব্দটির শুদ্ধ বানান কী?', backLabel: 'সঠিক ও শুদ্ধ বানান',
-                quizPrompt: 'নিচের অশুদ্ধ বানানটির শুদ্ধ রূপ কোনটি?', searchPh: 'অশুদ্ধ বা শুদ্ধ বানান, বোর্ড বা কলেজ লিখে খুঁজুন...'
+                searchPh: 'অশুদ্ধ বা শুদ্ধ বানান, বোর্ড বা কলেজ লিখে খুঁজুন...'
             }, buildPronOpts(SPELLING_CARDS, 'সব বর্ণ ও বিভাগ')),
             'sentence-transformation': Object.assign({
                 id: 'sentence-transformation', type: 'transform', icon: 'fa-right-left', cards: SENTENCE_TRANSFORMATION_CARDS,
@@ -3617,7 +3756,7 @@
                 title: 'বাক্য রূপান্তর', short: 'বাক্য রূপান্তর',
                 catLabel: 'রূপান্তরের ধরন অনুযায়ী:',
                 frontLabel: 'নির্দেশনা অনুযায়ী বাক্যটি রূপান্তর করো', backLabel: 'সঠিক রূপান্তরিত বাক্য',
-                quizPrompt: 'নির্দেশনা অনুযায়ী নিচের বাক্যটির সঠিক রূপান্তর কোনটি?', searchPh: 'বাক্য, রূপান্তরের ধরন বা বোর্ড লিখে খুঁজুন...'
+                searchPh: 'বাক্য, রূপান্তরের ধরন বা বোর্ড লিখে খুঁজুন...'
             }, buildPronOpts(SENTENCE_TRANSFORMATION_CARDS, 'সব রূপান্তরের ধরন')),
             samas: Object.assign({
                 id: 'samas', type: 'samas', icon: 'fa-sitemap', cards: SAMAS_CARDS,
@@ -3625,14 +3764,14 @@
                 title: 'সমাস নির্ণয়', short: 'সমাস নির্ণয়',
                 catLabel: 'সমাসের ধরন অনুযায়ী:',
                 frontLabel: 'ব্যাসবাক্য ও সমাস নির্ণয় করো', backLabel: 'ব্যাসবাক্য ও সমাস',
-                quizPrompt: 'এই প্রদত্ত শব্দটির সঠিক সমাস কোনটি?', searchPh: 'প্রদত্ত শব্দ, ব্যাসবাক্য, সমাস বা বোর্ড লিখে খুঁজুন...'
+                searchPh: 'প্রদত্ত শব্দ, ব্যাসবাক্য, সমাস বা বোর্ড লিখে খুঁজুন...'
             }, buildPronOpts(SAMAS_CARDS, 'সকল সমাস')),
             'sentence-correction': Object.assign({
                 id: 'sentence-correction', type: 'correction', icon: 'fa-check-to-slot', cards: SENTENCE_CORRECTION_CARDS,
                 title: 'বাক্যের অপপ্রয়োগ শুদ্ধিকরণ', short: 'অপপ্রয়োগ শুদ্ধিকরণ',
                 catLabel: 'প্রশ্নের ধরন অনুযায়ী:',
                 frontLabel: 'নিচের অশুদ্ধ বাক্যটি শুদ্ধ করো', backLabel: 'বাক্যের শুদ্ধরূপ',
-                quizPrompt: 'নিচের অশুদ্ধ বাক্যটির সঠিক শুদ্ধরূপ কোনটি?', searchPh: 'অশুদ্ধ বা শুদ্ধ বাক্য, বোর্ড বা কলেজ লিখে খুঁজুন...'
+                searchPh: 'অশুদ্ধ বা শুদ্ধ বাক্য, বোর্ড বা কলেজ লিখে খুঁজুন...'
             }, buildPronOpts(SENTENCE_CORRECTION_CARDS, 'সব ধরনের প্রশ্ন'))
         };
         let currentChapter = 'grammar';
@@ -3640,7 +3779,7 @@
         const ch = () => CHAPTERS[currentChapter];
         // শব্দভিত্তিক চ্যাপ্টার (পারিভাষিক শব্দ, শব্দের উচ্চারণ, বানান শুদ্ধিকরণ, সমাস নির্ণয়)
         const isWordType = () => ['term', 'pron', 'spelling', 'samas'].includes(ch().type);
-        // যে চ্যাপ্টারগুলোতে কার্ডের উত্তরই কুইজের সঠিক উত্তর এবং meta = বোর্ড/সাল
+        // যে চ্যাপ্টারগুলোতে কার্ডের সরাসরি উত্তর থাকে এবং meta = বোর্ড/সাল
         const isDirectAnsType = () => isWordType() || ch().type === 'transform' || ch().type === 'correction';
 
         // =========================================================================
@@ -3649,17 +3788,11 @@
         let filteredDeck = [...rawCardsData];
         let currentIndex = 0;
         let isFlipped = false;
-        let currentMode = 'flashcard'; // 'flashcard' | 'quiz' | 'list'
+        let currentMode = 'flashcard'; // 'flashcard' | 'list'
         let cardStatusMap = {}; // { [id]: 'mastered' | 'review' }
         let savedCardsMap = {}; // { [id]: true } for starred/saved questions
         let showListAnswers = true;
 
-        // Quiz State
-        let quizCurrentCard = null;
-        let quizTotalAnswered = 0;
-        let quizCorrectCount = 0;
-        let quizStreak = 0;
-        let quizAnsweredCurrent = false;
 
         // Cloud & Fallback Storage State
         let cloudSaveHandler = null;
@@ -3684,6 +3817,7 @@
             if (!badge || !icon || !text) return;
 
             text.textContent = message;
+            badge.setAttribute('aria-label', message); badge.setAttribute('title', message);
             if (state === 'syncing') {
                 icon.className = "fa-solid fa-arrows-rotate text-indigo-500 animate-spin";
             } else if (state === 'saved') {
@@ -3701,7 +3835,7 @@
         let lastUpdatedAt = 0;
         const $val = id => document.getElementById(id).value;
 
-        // Store v2: { v:2, ui:{chapter,mode,theme,showListAnswers}, chapters:{ [id]:{cardStatusMap,savedCardsMap,updatedAt,ui:{page,cat,status,cardId,quiz}} } }
+        // Store v2: { v:2, ui:{chapter,mode,theme,showListAnswers}, chapters:{ [id]:{cardStatusMap,savedCardsMap,updatedAt,ui:{page,cat,status,cardId}} } }
         // v1 (আগের একক-চ্যাপ্টার ডেটা) স্বয়ংক্রিয়ভাবে "grammar" চ্যাপ্টারে মাইগ্রেট হয়।
         function readStore() {
             let s = null;
@@ -3712,7 +3846,7 @@
                 s = { v: 2,
                     ui: { chapter: 'grammar', mode: u.mode, theme: u.theme, showListAnswers: u.showListAnswers },
                     chapters: { grammar: { cardStatusMap: s.cardStatusMap || {}, savedCardsMap: s.savedCardsMap || {}, updatedAt: s.updatedAt || 0,
-                        ui: { page: u.page, cat: u.cat, status: u.status, cardId: u.cardId, quiz: u.quiz } } } };
+                        ui: { page: u.page, cat: u.cat, status: u.status, cardId: u.cardId } } } };
             }
             s.ui = s.ui || {}; s.chapters = s.chapters || {};
             return s;
@@ -3735,7 +3869,7 @@
                 Object.assign(s.ui, { chapter: currentChapter, mode: currentMode, showListAnswers,
                     theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' });
                 chapterSlot(s).ui = { page: $val('filter-page'), cat: $val('filter-category'), status: $val('filter-status'),
-                    cardId: card ? card.id : null, quiz: { t: quizTotalAnswered, c: quizCorrectCount, s: quizStreak } };
+                    cardId: card ? card.id : null };
             });
         }
         function cleanMap(obj, allowed) {
@@ -3756,7 +3890,7 @@
             syncThemeIcon();
             switchChapter(CHAPTERS[s.ui.chapter] ? s.ui.chapter : 'grammar', true);
             storeReady = true;
-            switchMode(['flashcard', 'quiz', 'list'].includes(s.ui.mode) ? s.ui.mode : 'flashcard');
+            switchMode(['flashcard', 'list'].includes(s.ui.mode) ? s.ui.mode : 'flashcard');
             updateScreenBar();
             updateSetupUI();
             syncHomeActionsHeight();
@@ -3797,7 +3931,6 @@
             document.querySelector('label[for="filter-category"]').textContent = c.catLabel;
             document.getElementById('fc-front-label').textContent = c.frontLabel;
             document.getElementById('fc-back-label').textContent = c.backLabel;
-            document.getElementById('quiz-prompt').textContent = c.quizPrompt;
             document.getElementById('search-input').placeholder = c.searchPh;
             document.getElementById('header-sub').textContent = `${c.title} • ${toBanglaNum(c.cards.length)}টি`;
         }
@@ -3811,14 +3944,10 @@
             cardStatusMap = cleanMap(c.cardStatusMap, ['mastered', 'review']);
             savedCardsMap = cleanMap(c.savedCardsMap);
             lastUpdatedAt = c.updatedAt || 0;
-            const q = ui.quiz || {};
-            quizTotalAnswered = +q.t || 0; quizCorrectCount = +q.c || 0; quizStreak = +q.s || 0;
-            quizCurrentCard = null; quizAnsweredCurrent = false;
             applyChapterUI();
             setSelect('filter-page', ui.page); setSelect('filter-category', ui.cat); setSelect('filter-status', ui.status);
             document.getElementById('search-input').value = '';
             currentIndex = 0;
-            updateQuizScoreUI();
             updateProgressUI();
             applyFilters();
             if (ui.cardId) {
@@ -3835,47 +3964,6 @@
         }
         window.getCurrentChapterId = () => currentChapter;
 
-        // ---------- Quiz helpers ----------
-        const splitAns = s => s.split(/[\/,]/).map(x => x.trim()).filter(Boolean);
-        function normSamasPart(s) {
-            return String(s || '').replace(/\s*সমাস$/g, '').trim();
-        }
-        function quizCorrectValue(card) { return isDirectAnsType() ? card.a : card.cat; }
-        function quizDistractors(card) {
-            if (!isDirectAnsType()) return allCategories.filter(c => c !== card.cat);
-            const t = ch().type;
-            if (t === 'samas') {
-                const mine = splitAns(card.a).map(normSamasPart).filter(Boolean);
-                const seenNorm = new Set(mine);
-                const out = [];
-                rawCardsData.forEach(c => {
-                    const parts = splitAns(c.a).map(normSamasPart).filter(Boolean);
-                    if (c.a !== card.a && !parts.some(p => seenNorm.has(p))) {
-                        const key = parts.join('/');
-                        if (!seenNorm.has(key)) {
-                            seenNorm.add(key);
-                            out.push(c.a);
-                        }
-                    }
-                });
-                return out;
-            }
-            const mine = splitAns(card.a);
-            const sameQuestionAnswers = new Set(rawCardsData.filter(c => c.q === card.q && c.cat === card.cat).map(c => c.a));
-            const validPool = rawCardsData.filter(c => !sameQuestionAnswers.has(c.a) && !splitAns(c.a).some(p => mine.includes(p)));
-            if (t === 'transform') {
-                const sameCat = [...new Set(validPool.filter(c => c.cat === card.cat).map(c => c.a))];
-                if (sameCat.length >= 3) return sameCat;
-            }
-            return [...new Set(validPool.map(c => c.a))];
-        }
-
-        function updateQuizScoreUI() {
-            const ss = document.getElementById('setup-quiz-score'), st = document.getElementById('setup-quiz-streak');
-            if (ss) { ss.textContent = `${toBanglaNum(quizCorrectCount)}/${toBanglaNum(quizTotalAnswered)}`; st.textContent = toBanglaNum(quizStreak); }
-            document.getElementById('quiz-score').textContent = `${toBanglaNum(quizCorrectCount)}/${toBanglaNum(quizTotalAnswered)}`;
-            document.getElementById('quiz-streak').textContent = toBanglaNum(quizStreak);
-        }
         function syncThemeIcon() {
             const isDark = document.documentElement.classList.contains('dark');
             const lightBtn = document.getElementById('theme-opt-light');
@@ -3896,20 +3984,26 @@
         const TAB_BASE = "flex-1 sm:flex-none px-3 py-2.5 sm:py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 text-sm font-medium ";
         const TAB_ON = "bg-white dark:bg-slate-800 text-indigo-600 dark:text-indigo-400 shadow-sm";
         const TAB_OFF = "text-slate-600 dark:text-slate-300 hover:text-indigo-600";
-        // ---------- Mobile screen navigation (home → setup → practice/quiz, home → list) ----------
+        // ---------- Mobile screen navigation (home → setup → practice, home → list) ----------
         const isMobile = () => window.matchMedia('(max-width:1023px)').matches;
         let currentScreen = 'home';
-        const SCREEN_MODE = { practice: 'flashcard', quiz: 'quiz', list: 'list' };
-        const MODE_LABEL = { flashcard: 'ফ্ল্যাশকার্ড', quiz: 'কুইজ', list: 'তালিকা' };
+        const SCREEN_MODE = { practice: 'flashcard', list: 'list' };
+        const MODE_LABEL = { flashcard: 'ফ্ল্যাশকার্ড', list: 'তালিকা' };
         function updateSetupUI() {
             const b = document.getElementById('setup-start');
             if (!b) return;
-            const label = currentMode === 'quiz' ? 'কুইজ শুরু করুন' : 'শুরু করুন';
+            const label = 'শুরু করুন';
+            const empty = filteredDeck.length === 0;
             b.innerHTML = `${label} (${toBanglaNum(filteredDeck.length)}) <i class="fa-solid fa-arrow-right"></i>`;
+            b.disabled = empty; b.setAttribute('aria-disabled', String(empty));
+            let note = document.getElementById('setup-empty');
+            if (!note) { note = document.createElement('div'); note.id = 'setup-empty'; note.className = 'setup-empty'; note.setAttribute('role', 'status'); b.before(note); }
+            note.hidden = !empty;
+            note.innerHTML = empty ? '<span>এই ফিল্টারে কোনো প্রশ্ন নেই।</span><button type="button" onclick="setQuickFilter(\'all\')">ফিল্টার রিসেট</button>' : '';
         }
         function updateScreenBar() {
             const t = document.getElementById('screen-title');
-            if (t) t.textContent = `${ch().short} • ${MODE_LABEL[currentMode]}`;
+            if (t) t.textContent = currentMode === 'list' ? `${ch().short} • ${MODE_LABEL.list}` : ch().short;
         }
         function syncHomeActionsHeight() {
             const ha = document.getElementById('home-actions');
@@ -3924,6 +4018,7 @@
             }
         }
         function setScreen(s, fromPop, replace) {
+            if (!['home','setup','practice','list'].includes(s)) s = 'home';
             closeSettingsMenu(true);
             closeRuleModal();
             closeCompletion();
@@ -3937,22 +4032,23 @@
             playEnter();
         }
         function navMode(mode) {
+            if (!['flashcard','list'].includes(mode)) return;
             switchMode(mode);
             if (isMobile()) {
                 setScreen(mode === 'list' ? 'list' : 'setup', false, currentScreen === 'setup' || currentScreen === 'list');
             } else {
-                const target = mode === 'list' ? 'list' : mode === 'quiz' ? 'quiz' : 'practice';
+                const target = mode === 'list' ? 'list' : 'practice';
                 setScreen(target, false, currentScreen !== 'home');
             }
         }
         function startFromSetup() {
-            if (currentMode !== 'quiz' && filteredDeck.length === 0) { showToast('এই ফিল্টারে কোনো কার্ড পাওয়া যায়নি!'); return; }
-            if (currentMode !== 'quiz') resetSessionPosition(); // Start = a fresh session from card 1
-            setScreen(currentMode === 'quiz' ? 'quiz' : 'practice');
+            if (filteredDeck.length === 0) { showToast('এই ফিল্টারে কোনো কার্ড পাওয়া যায়নি!'); return; }
+            resetSessionPosition(); // Start = a fresh session from card 1
+            setScreen('practice');
         }
         function goBack() {
             if (history.state && history.state.screen && history.state.depth > 0) history.back();
-            else setScreen((isMobile() && (currentScreen === 'practice' || currentScreen === 'quiz')) ? 'setup' : 'home', true);
+            else setScreen((isMobile() && currentScreen === 'practice') ? 'setup' : 'home', true);
         }
         window.addEventListener('popstate', e => setScreen((e.state && e.state.screen) || 'home', true));
         try { history.replaceState({ screen: 'home', depth: 0 }, ''); } catch (e) {}
@@ -3960,7 +4056,7 @@
         function switchMode(mode) {
             currentMode = mode;
             document.body.dataset.mode = mode;
-            ['flashcard', 'quiz', 'list'].forEach(m => {
+            ['flashcard', 'list'].forEach(m => {
                 const on = m === mode;
                 const v = document.getElementById('view-' + m);
                 v.classList.toggle('hidden', !on);
@@ -3968,7 +4064,6 @@
                 document.getElementById('tab-' + m).className = TAB_BASE + (on ? TAB_ON : TAB_OFF);
             });
             document.getElementById('app-main').classList.toggle('fc', mode === 'flashcard');
-            if (mode === 'quiz' && !quizCurrentCard) loadNextQuizQuestion();
             if (mode === 'list') { renderListView(); updateAnswersToggleUI(); }
             updateScreenBar(); updateSetupUI();
             persistUI();
@@ -4166,7 +4261,6 @@
             }
             unflipCardImmediate();
             renderCurrentCard();
-            if (currentMode === 'quiz') loadNextQuizQuestion();
             if (currentMode === 'list') renderListView();
             updateSetupUI();
         }
@@ -4413,7 +4507,7 @@
             }
             const wordEl = document.getElementById('rule-word');
             wordEl.textContent = card.q;
-            wordEl.className = (isTrans ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl') + ' font-bold leading-snug text-slate-800 dark:text-slate-100 break-words';
+            wordEl.className = 'sentence-text ' + (isTrans ? 'text-lg sm:text-xl' : 'text-2xl sm:text-3xl') + ' font-bold leading-snug text-slate-800 dark:text-slate-100 break-words';
             const transTypeEl = document.getElementById('rule-transform-type');
             if (transTypeEl) {
                 if (isSamas) {
@@ -4501,13 +4595,6 @@
             const d = (history.state && history.state.depth) || 0;
             if (d > 0) history.go(-d); else setScreen('home', true);
         }
-        function quizFromCompletion() {
-            closeCompletion();
-            resetSessionPosition();
-            switchMode('quiz');
-            setScreen('quiz', false, true);
-        }
-
         function markCardStatus(status) {
             if (filteredDeck.length === 0 || completionOpen) return;
             const card = filteredDeck[currentIndex];
@@ -4523,148 +4610,7 @@
             setTimeout(() => { nextCard(); }, 250);
         }
 
-        // =========================================================================
-        // QUIZ MODE LOGIC
-        // =========================================================================
-        const allCategories = ["বিশেষ্য", "সর্বনাম", "বিশেষণ", "ক্রিয়া", "ক্রিয়াবিশেষণ", "অনুসর্গ", "যোজক", "আবেগ"];
-
-        function updateQuizSaveButtonUI() {
-            if (!quizCurrentCard) return;
-            const isSaved = !!savedCardsMap[quizCurrentCard.id];
-            const icon = document.getElementById('icon-quiz-save');
-            const text = document.getElementById('text-quiz-save');
-            const btn = document.getElementById('btn-quiz-save');
-            if (isSaved) {
-                icon.className = "fa-solid fa-star text-amber-500";
-                text.textContent = "সংরক্ষিত";
-                btn.className = "px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-700 bg-amber-50 dark:bg-amber-950/50 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center gap-1 transition-all";
-            } else {
-                icon.className = "fa-regular fa-star text-amber-500";
-                text.textContent = "সেভ";
-                btn.className = "px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium flex items-center gap-1 hover:border-amber-400 transition-all";
-            }
-        }
-
-        function toggleQuizCardSaved() {
-            if (!quizCurrentCard) return;
-            if (savedCardsMap[quizCurrentCard.id]) {
-                delete savedCardsMap[quizCurrentCard.id];
-            } else {
-                savedCardsMap[quizCurrentCard.id] = true;
-            }
-            saveProgress();
-            updateQuizSaveButtonUI();
-        }
-
-        function loadNextQuizQuestion() {
-            const feedbackBar = document.getElementById('quiz-feedback-bar');
-            feedbackBar.classList.add('hidden');
-            feedbackBar.classList.remove('flex');
-            quizAnsweredCurrent = false;
-
-            const pool = filteredDeck.length > 0 ? filteredDeck : rawCardsData;
-            let pick; do { pick = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && quizCurrentCard && pick.id === quizCurrentCard.id);
-            quizCurrentCard = pick;
-
-            document.getElementById('quiz-q-num').textContent = `${quizCurrentCard.pageLabel} • প্রশ্ন #${toBanglaNum(cardNum(quizCurrentCard))}`;
-            const qs = document.getElementById('quiz-sentence');
-            qs.innerHTML = formatFrontHtml(quizCurrentCard);
-            const t = ch().type;
-            qs.className = 'sentence-text break-words font-semibold text-slate-800 dark:text-slate-100 leading-relaxed ' + (t === 'term' || t === 'pron' || t === 'samas' ? 'text-2xl sm:text-4xl' : t === 'spelling' ? 'text-2xl sm:text-3xl' : 'text-xl sm:text-2xl');
-            updateQuizSaveButtonUI();
-            replayAnim(document.getElementById('quiz-qbox'));
-
-            // Build 4 options (1 correct category + 3 distinct distractors)
-            const correctCat = quizCorrectValue(quizCurrentCard);
-            const distractors = quizDistractors(quizCurrentCard);
-            // Shuffle distractors
-            for (let i = distractors.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [distractors[i], distractors[j]] = [distractors[j], distractors[i]];
-            }
-            const options = [correctCat, ...distractors.slice(0, 3)];
-            // Shuffle final 4 options
-            for (let i = options.length - 1; i > 0; i--) {
-                const j = Math.floor(Math.random() * (i + 1));
-                [options[i], options[j]] = [options[j], options[i]];
-            }
-
-            const optionsContainer = document.getElementById('quiz-options');
-            optionsContainer.innerHTML = '';
-            replayAnim(optionsContainer);
-
-            options.forEach((opt, idx) => {
-                const btn = document.createElement('button');
-                btn.className = "quiz-opt-btn w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-indigo-500 dark:hover:border-indigo-400 text-left font-semibold text-base flex items-center justify-between transition-all shadow-sm";
-                btn.innerHTML = `
-                    <span>${opt}</span>
-                    <span class="flex items-center gap-2"><kbd class="hidden sm:inline px-1.5 py-0.5 bg-slate-100 dark:bg-slate-700 rounded text-[11px] text-slate-400 font-normal">${idx + 1}</kbd><i class="fa-regular fa-circle text-slate-400 opt-icon"></i></span>
-                `;
-                btn.onclick = () => checkQuizAnswer(opt, btn);
-                optionsContainer.appendChild(btn);
-            });
-        }
-
-        function checkQuizAnswer(selectedCat, clickedBtn) {
-            if (quizAnsweredCurrent) return;
-            quizAnsweredCurrent = true;
-            quizTotalAnswered++;
-
-            const correctCat = quizCorrectValue(quizCurrentCard);
-            const isCorrect = (selectedCat === correctCat);
-
-            if (isCorrect) {
-                quizCorrectCount++;
-                quizStreak++;
-                cardStatusMap[quizCurrentCard.id] = 'mastered';
-            } else {
-                quizStreak = 0;
-                cardStatusMap[quizCurrentCard.id] = 'review';
-            }
-            saveProgress();
-
-            // Highlight buttons
-            const allBtns = document.querySelectorAll('.quiz-opt-btn');
-            allBtns.forEach(btn => {
-                const text = btn.querySelector('span').textContent;
-                const icon = btn.querySelector('.opt-icon');
-                btn.disabled = true;
-
-                if (text === correctCat) {
-                    btn.className = "quiz-opt-btn w-full p-4 rounded-2xl border-2 border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 text-left font-bold text-base flex items-center justify-between";
-                    icon.className = "fa-solid fa-circle-check text-emerald-500 text-lg";
-                } else if (btn === clickedBtn && !isCorrect) {
-                    btn.className = "quiz-opt-btn w-full p-4 rounded-2xl border-2 border-rose-500 bg-rose-50 dark:bg-rose-950/50 text-rose-700 dark:text-rose-300 text-left font-bold text-base flex items-center justify-between";
-                    icon.className = "fa-solid fa-circle-xmark text-rose-500 text-lg";
-                } else {
-                    btn.classList.add('opacity-50');
-                }
-            });
-
-            // Update Scoreboard
-            updateQuizScoreUI();
-            persistUI();
-
-            // Show Feedback Bar
-            const feedbackBar = document.getElementById('quiz-feedback-bar');
-            const feedbackText = document.getElementById('quiz-feedback-text');
-            feedbackBar.classList.remove('hidden');
-            feedbackBar.classList.add('flex');
-            if (window.matchMedia('(max-width:639px)').matches) feedbackBar.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-
-            const expInfo = quizCurrentCard.expansion ? ` • ব্যাসবাক্য: <strong>${quizCurrentCard.expansion}</strong>` : '';
-            if (isCorrect) {
-                feedbackText.innerHTML = `<span class="text-emerald-600 dark:text-emerald-400 font-bold"><i class="fa-solid fa-circle-check mr-1"></i>সঠিক উত্তর!</span> বইয়ের উত্তর: <strong>${quizCurrentCard.a}</strong>${expInfo}`;
-            } else {
-                feedbackText.innerHTML = `<span class="text-rose-600 dark:text-rose-400 font-bold">ভুল হয়েছে!</span> সঠিক উত্তর: <strong>${quizCurrentCard.a}</strong>${expInfo}`;
-            }
-            if (isDirectAnsType() && quizCurrentCard.meta) feedbackText.innerHTML += `<div class="text-xs text-slate-500 dark:text-slate-400 mt-1">এসেছে: ${quizCurrentCard.meta}</div>`;
-        }
-
-        // =========================================================================
-        // LIST / BROWSE MODE LOGIC
-        // =========================================================================
-        function renderListView() {
+                function renderListView() {
             const container = document.getElementById('list-container');
             const query = document.getElementById('search-input').value.trim().toLowerCase();
 
@@ -4892,8 +4838,6 @@
         function confirmResetProgress() {
             cardStatusMap = {};
             savedCardsMap = {};
-            quizTotalAnswered = 0; quizCorrectCount = 0; quizStreak = 0;
-            updateQuizScoreUI();
             saveProgress();
             applyFilters();
             showToast('প্রগ্রেস রিসেট হয়েছে');
@@ -4924,15 +4868,6 @@
             if (completionOpen || settingsOpen) return; // completion is dismissed only by its explicit buttons
             if (['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
             if (e.ctrlKey || e.metaKey || e.altKey) return;
-            if (currentMode === 'quiz') {
-                if (/^[1-4]$/.test(e.key)) {
-                    const b = document.querySelectorAll('.quiz-opt-btn')[+e.key - 1];
-                    if (b && !quizAnsweredCurrent) b.click();
-                } else if ((e.key === 'Enter' || e.code === 'Space') && quizAnsweredCurrent && document.activeElement.tagName !== 'BUTTON') {
-                    e.preventDefault(); loadNextQuizQuestion();
-                }
-                return;
-            }
             if (currentMode !== 'flashcard') return;
 
             if (e.code === 'Space') {
@@ -4987,9 +4922,245 @@
             el.addEventListener('click', () => { if (swiped) { swiped = false; return; } flipCard(); });
         })();
 
+        // Counter and save star live in the compact status rows (one source of truth: same elements, same handlers)
+        (function () {
+            const slot = document.getElementById('progress-counter-slot'), badge = document.getElementById('card-counter-badge');
+            if (slot && badge) slot.append(badge);
+            const bar = document.getElementById('screen-bar'), star = document.getElementById('btn-top-save');
+            if (bar && star) bar.append(star);
+        })();
         // Initialize Application on Load
         window.onload = loadSavedState;
     </script>
+    <script>
+// ===== Contextual onboarding: one short spotlight guide per section =====
+(function () {
+  var KEY = 'bangugenic-onboarding-v2', APP = 'hsc-bangla-flashcards-v1';
+  var IDS = ['home', 'setup', 'filters', 'flashcard', 'list'], seen = {};
+  try { // read before the app's onload writes its own data
+    var raw = localStorage.getItem(KEY);
+    if (raw) seen = JSON.parse(raw) || {};
+    else if (localStorage.getItem(APP) !== null) { IDS.forEach(function (g) { seen[g] = true; }); localStorage.setItem(KEY, JSON.stringify(seen)); } // existing learners are not interrupted
+  } catch (e) {} // no storage: remember for this visit only
+
+  var $ = function (s) { return document.querySelector(s); };
+  var mobile = function () { return isMobile(); };
+  var hasSeenGuide = function (g) { return !!seen[g]; };
+  function markGuideSeen(g) { seen[g] = true; try { localStorage.setItem(KEY, JSON.stringify(seen)); } catch (e) {} }
+  var sidebar = function () { return matchMedia('(min-width:1024px)').matches; };
+  var pillsShown = function () { return !!$('#pills-row').getClientRects().length; };
+  function currentHasRules() { var c = filteredDeck[currentIndex]; return !!c && hasRules(c); }
+
+  // screen/open are used only for manual replay; automatic guides never navigate
+  var onboardingGuides = {
+    home: { label: 'হোম', screen: function () { return 'home'; }, steps: [
+      { t: ['#chapter-bar'], title: 'অধ্যায় নির্বাচন', text: 'যে অধ্যায় অনুশীলন করতে চাও, সেটি বেছে নাও।' },
+      { t: ['#home-actions', '#mode-nav'], title: 'অনুশীলন শুরু', text: 'ফ্ল্যাশকার্ড অথবা তালিকা বেছে নিয়ে শুরু করো।' }] },
+    setup: { label: 'অনুশীলন প্রস্তুতি', screen: function () { return 'setup'; }, mobileOnly: true, steps: [
+      { t: ['#progress-block'], title: 'অগ্রগতি', text: 'এই অধ্যায়ে কতটুকু এগিয়েছ, তা এখানে দেখা যায়।' },
+      { t: ['#pills-row'], title: 'দ্রুত বাছাই', text: 'সব, সংরক্ষিত, আবার পড়ব বা পারি প্রশ্ন বেছে নাও।' },
+      { t: ['#setup-start'], title: 'শুরু করো', text: 'বাছাই শেষ হলে এই বাটনে চাপ দাও।' }] },
+    filters: { label: 'ফিল্টার', screen: function () { return mobile() ? 'setup' : 'practice'; },
+      open: function () { if (mobile()) toggleFilterPanel(true); }, close: function () { toggleFilterPanel(false); }, steps: [
+      { t: ['#filter-page', '#filter-category'], all: true, title: 'পৃষ্ঠা ও শ্রেণি', text: 'নির্দিষ্ট পৃষ্ঠা বা শ্রেণির প্রশ্ন বেছে নাও।' },
+      { t: ['#filter-status'], title: 'অবস্থা', text: 'প্রশ্নের অবস্থা বা সংরক্ষিত তালিকা অনুযায়ী বাছাই করো।' },
+      { t: ['#filter-body button[onclick="toggleFilterPanel(false)"]'], title: 'ফলাফল দেখা', text: 'বাছাই শেষে এই বাটনে চাপ দাও।' }] },
+    flashcard: { label: 'ফ্ল্যাশকার্ড', screen: function () { return 'practice'; }, steps: [
+      { t: ['#card-wrap'], title: 'ফ্ল্যাশকার্ড', text: 'উত্তর দেখতে কার্ডে ট্যাপ করো।' },
+      { t: ['#btn-top-save'], title: 'প্রশ্ন সংরক্ষণ', text: 'গুরুত্বপূর্ণ প্রশ্ন পরে দেখার জন্য সংরক্ষণ করো।' },
+      { t: ['#dock'], title: 'পরের ধাপ', text: 'কার্ড বদলাও, অথবা প্রশ্নটি “আবার পড়ব” বা “পারি” চিহ্নিত করো।' },
+      { t: ['#card-wrap .rule-btn'], when: currentHasRules, title: 'নিয়ম ও ব্যাখ্যা', text: 'এই বাটনে উত্তরের ব্যাখ্যা পড়া যায়।' },
+      { t: ['#progress-block', '#pills-row'], all: true, when: pillsShown, title: 'অগ্রগতি ও বাছাই', text: 'এখানে অগ্রগতি দেখো ও প্রশ্ন বাছাই করো।' }] },
+    list: { label: 'তালিকা', screen: function () { return 'list'; }, steps: [
+      { t: ['#view-list > :first-child'], title: 'খোঁজা ও উত্তর', text: 'প্রশ্ন খোঁজো, আর সব উত্তর একসঙ্গে দেখাও বা লুকাও।' },
+      { t: ['#list-container > :first-child'], title: 'প্রশ্নের কার্ড', text: 'প্রতিটি প্রশ্নের পাশ থেকেই সংরক্ষণ বা অবস্থা চিহ্নিত করা যায়।' }] }
+  };
+
+  var root, tip, svg, list, i, guide, manual, ready, back, raf = 0, ro;
+  var bn = function (n) { return toBanglaNum(n); };
+
+  function go(screen) {
+    var mode = screen === 'list' ? 'list' : 'flashcard';
+    if (currentMode !== mode) switchMode(mode);
+    if (currentScreen !== screen) setScreen(screen);
+  }
+  function targets(step) {
+    var s = step || list[i], out = [];
+    s.t.some(function (q) {
+      var el = $(q);
+      if (el && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden') out.push(el);
+      return !s.all && out.length > 0;
+    });
+    return out;
+  }
+
+  function renderSpotlight(n) {
+    i = n;
+    var s = list[i], els = targets();
+    tip.querySelector('h2').textContent = s.title;
+    tip.querySelector('p').textContent = s.text;
+    tip.querySelector('.tour-count').textContent = bn(i + 1) + '/' + bn(list.length);
+    tip.querySelector('[data-a=back]').disabled = i === 0;
+    tip.querySelector('[data-a=next]').textContent = i === list.length - 1 ? 'শেষ করি' : 'পরবর্তী';
+    if (els[0]) {
+      var r = els[0].getBoundingClientRect(), top = $('header').getBoundingClientRect().bottom;
+      if (r.top < top || r.bottom > innerHeight)
+        els[0].scrollIntoView({ block: r.height > innerHeight / 2 ? 'start' : 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    }
+    settle();
+    tip.querySelector('[data-a=next]').focus({ preventScroll: true });
+  }
+
+  // follow the target while screens, sheets and scrolling animate (max ~0.75s)
+  function settle() {
+    cancelAnimationFrame(raf); var f = 0;
+    (function tick() { if (!root) return; place(); if (++f < 45) raf = requestAnimationFrame(tick); })();
+  }
+
+  function place() {
+    if (!root || !list) return;
+    var W = document.documentElement.clientWidth, H = innerHeight, cs = getComputedStyle(root);
+    var m = 10, mt = m + parseFloat(cs.paddingTop), mb = m + parseFloat(cs.paddingBottom);
+    var boxes = targets().map(function (el) {
+      var r = el.getBoundingClientRect(), p = 5;
+      return { l: Math.max(2, r.left - p), t: Math.max(2, r.top - p), r: Math.min(W - 2, r.right + p), b: Math.min(H - 2, r.bottom + p) };
+    });
+    var w = Math.min(320, W - 2 * m); tip.style.width = w + 'px';
+    var h = tip.offsetHeight, x = (W - w) / 2, y = (H - h) / 2;
+    if (boxes.length) {
+      var u = boxes.reduce(function (a, b) { return { l: Math.min(a.l, b.l), t: Math.min(a.t, b.t), r: Math.max(a.r, b.r), b: Math.max(a.b, b.b) }; });
+      var cx = Math.max(m, Math.min(W - w - m, (u.l + u.r) / 2 - w / 2)), cy = Math.max(mt, Math.min(H - h - mb, u.t));
+      if (u.b + m + h <= H - mb) { x = cx; y = u.b + m; }
+      else if (u.t - m - h >= mt) { x = cx; y = u.t - m - h; }
+      else if (u.r + m + w <= W - m) { x = u.r + m; y = cy; }
+      else if (u.l - m - w >= m) { x = u.l - m - w; y = cy; }
+      else { // tall target: dock the panel at the bottom and trim the spotlight above it
+        x = (W - w) / 2;
+        var above = u.t - mt > H - mb - u.b; // dock on the side with more room, then trim the spotlight
+        y = above ? mt : H - h - mb;
+        boxes.forEach(function (bx) {
+          if (above) bx.t = Math.min(bx.b - 24, Math.max(bx.t, y + h + 8));
+          else bx.b = Math.max(bx.t + 24, Math.min(bx.b, y - 8));
+        });
+      }
+    }
+    tip.style.transform = 'translate(' + Math.round(x) + 'px,' + Math.round(y) + 'px)';
+    var rect = function (b, a) { return '<rect x="' + b.l + '" y="' + b.t + '" width="' + (b.r - b.l) + '" height="' + Math.max(0, b.b - b.t) + '" rx="14" ' + a + '/>'; };
+    var html = '<mask id="tour-mask"><rect width="100%" height="100%" fill="#fff"/>' + boxes.map(function (b) { return rect(b, 'fill="#000"'); }).join('')
+      + '</mask><rect class="tour-dim" width="100%" height="100%" mask="url(#tour-mask)"/>' + boxes.map(function (b) { return rect(b, 'class="tour-ring"'); }).join('');
+    if (svg._h !== html) svg.innerHTML = svg._h = html;
+  }
+
+  function onKey(e) {
+    e.stopPropagation(); // app shortcuts stay off while the tour is open
+    if (e.key === 'Escape') { e.preventDefault(); skipGuide(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); act('next'); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); act('back'); }
+    else if (e.key === 'Tab') {
+      var b = Array.prototype.filter.call(tip.querySelectorAll('button'), function (x) { return !x.disabled && !x.hidden; });
+      var k = b.indexOf(document.activeElement); e.preventDefault();
+      b[(k + (e.shiftKey ? -1 : 1) + b.length) % b.length].focus();
+    }
+  }
+  function act(a) {
+    if (a === 'skip') skipGuide();
+    else if (a === 'back') previousGuideStep();
+    else if (a === 'next') nextGuideStep();
+  }
+  function previousGuideStep() { if (i > 0) renderSpotlight(i - 1); }
+  function nextGuideStep() { if (i === list.length - 1) finishGuide(); else renderSpotlight(i + 1); }
+  function skipGuide() { cleanupGuide(); }
+  function finishGuide() { cleanupGuide(); }
+  function onPop() { cleanupGuide(); }
+  var onBlockScroll = function (e) { e.preventDefault(); };
+
+  function startGuide(id, isManual) {
+    if (root || (!isManual && hasSeenGuide(id))) return;
+    guide = onboardingGuides[id]; manual = !!isManual; list = null; i = 0;
+    back = document.activeElement;
+    closeSettingsMenu(true); closeRuleModal(); closeCompletion();
+    ready = storeReady;
+    root = document.createElement('div'); root.id = 'tour-root';
+    root.innerHTML = '<svg aria-hidden="true"></svg><div class="tour-tip" role="dialog" aria-modal="true" aria-labelledby="tour-title" aria-describedby="tour-text" style="visibility:hidden">'
+      + '<div class="tour-top"><h2 id="tour-title"></h2><span class="tour-count"></span></div><p id="tour-text" aria-live="polite"></p>'
+      + '<div class="tour-btns"><button type="button" data-a="skip">বাদ দাও</button><button type="button" data-a="back">পিছনে</button><button type="button" data-a="next"></button></div></div>';
+    document.body.appendChild(root); svg = root.firstChild; tip = root.lastChild;
+    root.addEventListener('click', function (e) { e.stopPropagation(); var b = e.target.closest('button'); if (b) act(b.dataset.a); });
+    root.addEventListener('wheel', onBlockScroll, { passive: false });
+    root.addEventListener('touchmove', onBlockScroll, { passive: false });
+    window.addEventListener('keydown', onKey, true);
+    if (manual) { // replay: open the chosen section, and only that one
+      if (id !== 'filters') toggleFilterPanel(false);
+      go(guide.screen()); if (guide.open) guide.open();
+    }
+    var mine = root;
+    requestAnimationFrame(function () { requestAnimationFrame(function () { // section is rendered now
+      if (root !== mine) return;
+      list = guide.steps.filter(function (s) { return (!s.when || s.when()) && targets(s).length; });
+      if (!list.length) return cleanupGuide();
+      markGuideSeen(id);
+      tip.style.visibility = '';
+      window.addEventListener('resize', settle);
+      window.addEventListener('scroll', place, true);
+      window.addEventListener('popstate', onPop);
+      if (window.ResizeObserver) { ro = new ResizeObserver(place); ro.observe($('#app-main')); }
+      renderSpotlight(0);
+    }); });
+  }
+
+  function cleanupGuide() {
+    if (!root) return;
+    cancelAnimationFrame(raf);
+    window.removeEventListener('keydown', onKey, true);
+    window.removeEventListener('resize', settle);
+    window.removeEventListener('scroll', place, true);
+    window.removeEventListener('popstate', onPop);
+    if (ro) { ro.disconnect(); ro = null; }
+    root.remove(); root = null;
+    if (manual && guide.close) guide.close();
+    storeReady = ready;
+    var el = back && back.isConnected && back.getClientRects().length ? back : (manual ? $('#settings-btn') : null);
+    if (el) el.focus({ preventScroll: true });
+  }
+
+  // ---- triggers: only real section changes made by the user ----
+  var lastScreen = document.body.dataset.screen, wasOpen = false;
+  var byScreen = { home: 'home', setup: 'setup', practice: 'flashcard', list: 'list' };
+  new MutationObserver(function () {
+    var sc = document.body.dataset.screen, open = $('#filter-body').classList.contains('open');
+    var changed = sc !== lastScreen, opened = open && !wasOpen;
+    lastScreen = sc; wasOpen = open;
+    if (root) return; // one guide at a time; nothing is queued
+    if (opened) startGuide('filters');
+    else if (changed && byScreen[sc]) startGuide(byScreen[sc]);
+  }).observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-screen', 'class'] });
+
+  // desktop has no filter button (the panel is always visible): the first press on it opens the guide
+  $('#filter-body').addEventListener('pointerdown', function (e) {
+    if (!root && sidebar() && !hasSeenGuide('filters')) { e.preventDefault(); startGuide('filters'); }
+  }, true);
+
+  // Settings → Website Guide: a small menu to replay one guide
+  var btn = $('#btn-website-guide'), menu = document.createElement('div');
+  menu.id = 'guide-menu'; menu.hidden = true; menu.className = 'pl-11 pb-1';
+  btn.setAttribute('aria-expanded', 'false'); btn.setAttribute('aria-controls', 'guide-menu');
+  btn.after(menu);
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    menu.innerHTML = IDS.filter(function (g) { return !onboardingGuides[g].mobileOnly || mobile(); }).map(function (g) {
+      return '<button type="button" data-guide="' + g + '" class="block w-full text-left px-2 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-300 hover:bg-indigo-50 dark:hover:bg-slate-700">' + onboardingGuides[g].label + ' গাইড</button>';
+    }).join('');
+    menu.hidden = !menu.hidden; btn.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+  menu.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    e.stopPropagation(); menu.hidden = true; btn.setAttribute('aria-expanded', 'false');
+    startGuide(b.dataset.guide, true);
+  });
+
+  window.addEventListener('load', function () { if (currentScreen === 'home') startGuide('home'); });
+})();
+</script>
 
     <!-- Cloud Persistence Module (Firebase Firestore + Auth) -->
     <script type="module">
