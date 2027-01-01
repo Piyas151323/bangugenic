@@ -4954,6 +4954,7 @@
   // screen/open are used only for manual replay; automatic guides never navigate
   var onboardingGuides = {
     home: { label: 'হোম', screen: function () { return 'home'; }, steps: [
+      { t: [], when: function () { return !manual; }, title: 'Bangugenic-এ স্বাগতম', text: 'এখানে বাংলা ২য় পত্রের প্রশ্ন ফ্ল্যাশকার্ড ও তালিকা আকারে অনুশীলন করে নিজের অগ্রগতি দেখতে পারবে।' },
       { t: ['#chapter-bar'], title: 'অধ্যায় নির্বাচন', text: 'যে অধ্যায় অনুশীলন করতে চাও, সেটি বেছে নাও।' },
       { t: ['#home-actions', '#mode-nav'], title: 'অনুশীলন শুরু', text: 'ফ্ল্যাশকার্ড অথবা তালিকা বেছে নিয়ে শুরু করো।' }] },
     setup: { label: 'অনুশীলন প্রস্তুতি', screen: function () { return 'setup'; }, mobileOnly: true, steps: [
@@ -5096,7 +5097,7 @@
     var mine = root;
     requestAnimationFrame(function () { requestAnimationFrame(function () { // section is rendered now
       if (root !== mine) return;
-      list = guide.steps.filter(function (s) { return (!s.when || s.when()) && targets(s).length; });
+      list = guide.steps.filter(function (s) { return (!s.when || s.when()) && (!s.t.length || targets(s).length); });
       if (!list.length) return cleanupGuide();
       markGuideSeen(id);
       tip.style.visibility = '';
